@@ -136,7 +136,7 @@ class CopilotCommand(BaseOliveCLICommand):
 
     def _suggest_optimization(self, model_type: str):
         """Provide optimization suggestions for a specific model type."""
-        print(f"\n🤖 LMTuner Optimization Suggestions for '{model_type}' models")
+        print(f"\nLMTuner Optimization Suggestions for '{model_type}' models")
         print("=" * 60)
 
         suggestions = {
@@ -176,7 +176,7 @@ class CopilotCommand(BaseOliveCLICommand):
                 "tips": [
                     "Qwen models support multilingual optimization",
                     "Consider fine-tuning before quantization for better quality",
-                    "Use auto-opt for automatic pass selection",
+                    "Use optimize for automatic pass scheduling",
                 ],
             },
         }
@@ -191,28 +191,28 @@ class CopilotCommand(BaseOliveCLICommand):
     --precision int4 \\
     --output_path models/optimized""",
                 "tips": [
-                    "Start with auto-opt for automatic optimization",
+                    "Start with optimize for automatic optimization",
                     "Test different precision levels (int4, int8, fp16)",
                     "Validate accuracy after optimization",
                 ],
             },
         )
 
-        print(f"\n📊 Recommended Precision: {model_suggestions['recommended_precision']}")
-        print("\n🔧 Optimization Passes:")
+        print(f"\nRecommended Precision: {model_suggestions['recommended_precision']}")
+        print("\nOptimization Passes:")
         for pass_name in model_suggestions["optimization_passes"]:
-            print(f"  • {pass_name}")
+            print(f"  - {pass_name}")
 
-        print("\n💡 Example Command:")
+        print("\nExample Command:")
         print(model_suggestions["example_command"])
 
-        print("\n✨ Tips:")
+        print("\nTips:")
         for tip in model_suggestions["tips"]:
-            print(f"  • {tip}")
+            print(f"  - {tip}")
 
     def _show_best_practices(self):
         """Display best practices for model optimization."""
-        print("\n📚 LMTuner Best Practices for Model Optimization")
+        print("\nLMTuner Best Practices for Model Optimization")
         print("=" * 60)
 
         practices = [
@@ -228,10 +228,10 @@ class CopilotCommand(BaseOliveCLICommand):
             {
                 "category": "Optimization Process",
                 "items": [
-                    "Start with auto-opt for automatic pass selection",
+                    "Start with optimize for automatic pass scheduling",
                     "Use dry-run mode to validate configurations",
                     "Test multiple precision levels (int4, int8, fp16)",
-                    "Enable search to find optimal hyperparameters",
+                    "Compare multiple configurations to find optimal settings",
                     "Monitor accuracy degradation during quantization",
                 ],
             },
@@ -260,26 +260,26 @@ class CopilotCommand(BaseOliveCLICommand):
         for practice in practices:
             print(f"\n{practice['category']}:")
             for item in practice["items"]:
-                print(f"  ✓ {item}")
+                print(f"  - {item}")
 
     def _show_example(self, command: str):
         """Show example usage for a specific command."""
-        print(f"\n📖 Example Usage: {command}")
+        print(f"\nExample Usage: {command}")
         print("=" * 60)
 
         examples = {
             "optimize": """
-# Basic optimization with auto-opt
+# Basic optimization
 lmcli optimize \\
     --model_name_or_path Qwen/Qwen2.5-0.5B-Instruct \\
     --precision int4 \\
     --output_path models/qwen-optimized
 
-# Advanced optimization with search
+# GPU optimization
 lmcli optimize \\
     --model_name_or_path meta-llama/Llama-2-7b-hf \\
     --precision int4 \\
-    --enable_search tpe \\
+    --provider CUDAExecutionProvider \\
     --device gpu \\
     --output_path models/llama-optimized
 
@@ -317,7 +317,7 @@ lmcli quantize \\
 # Quantize to INT8 with calibration
 lmcli quantize \\
     --model_name_or_path meta-llama/Llama-2-7b-hf \\
-    --algorithm quantization \\
+    --algorithm rtn \\
     --precision int8 \\
     --data_name wikitext \\
     --output_path models/llama-int8
@@ -339,7 +339,6 @@ lmcli capture-onnx-graph \\
 
         print(examples.get(command, "No example available for this command."))
 
-
     def _run_activity(self):
         """Serve or emit Microsoft 365 Activity Protocol activities."""
         from olive.protocols import ACTIVITY_SCHEMA_URL, ACTIVITY_SPEC_URL
@@ -355,8 +354,6 @@ lmcli capture-onnx-graph \\
             serve_activity(self.args.host, self.args.port)
             return
         if cmd == "emit":
-            import json
-
             act_type = getattr(self.args, "activity_type", "message")
             if act_type == "invoke":
                 value = {}
@@ -364,7 +361,9 @@ lmcli capture-onnx-graph \\
                     value = json.loads(self.args.value_json)
                 activity = invoke_activity(self.args.name, value)
             else:
-                activity = make_activity(act_type, text=self.args.text, name=self.args.name if act_type == "event" else None)
+                activity = make_activity(
+                    act_type, text=self.args.text, name=self.args.name if act_type == "event" else None
+                )
             print(json.dumps(activity, indent=2))
             return
         print("Usage: lmcli copilot activity serve|emit")
